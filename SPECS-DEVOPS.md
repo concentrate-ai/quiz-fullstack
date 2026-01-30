@@ -20,7 +20,7 @@ This assessment evaluates your ability to design, deploy, and manage production-
 
 # Challenge A: "Multi-Environment Kubernetes Deployment"
 
-**Focus**: Kubernetes, Kustomize, GitOps, Secrets Management
+**Focus**: Kubernetes, Helm, GitOps, Secrets Management
 
 ## Scenario
 
@@ -34,30 +34,12 @@ You're deploying a microservices application across multiple environments (dev, 
 
 ### Part 1: Kubernetes Manifests (3-4 hours)
 
-Create a Kustomize-based structure:
+Create a set of Helm Charts
 
 ```
-k8s/
-├── base/
-│   ├── kustomization.yaml
-│   ├── api/
-│   │   ├── deployment.yaml
-│   │   ├── service.yaml
-│   │   └── hpa.yaml
-│   ├── worker/
-│   │   ├── deployment.yaml
-│   │   └── service.yaml
-│   ├── postgres/
-│   │   ├── statefulset.yaml
-│   │   ├── service.yaml
-│   │   └── pvc.yaml
-│   └── redis/
-│       ├── deployment.yaml
-│       └── service.yaml
-├── overlays/
-│   ├── dev/
-│   ├── staging/
-│   └── production/
+helm/
+├── app/
+
 ```
 
 **Requirements for each environment:**
@@ -101,23 +83,12 @@ Create `RUNBOOK.md` with:
 
 ## Deliverables
 
-- [ ] Complete Kustomize structure with all manifests
+- [ ] Complete Helm Manifest 
 - [ ] Secrets management implementation
 - [ ] ArgoCD Application manifests
 - [ ] RUNBOOK.md documentation
 - [ ] Brief architecture diagram (can be ASCII/Mermaid)
 
-## Evaluation Criteria
-
-| Criteria | Weight |
-|----------|--------|
-| Manifest correctness and best practices | 30% |
-| Environment separation and Kustomize usage | 25% |
-| Secrets management approach | 20% |
-| GitOps configuration | 15% |
-| Documentation quality | 10% |
-
----
 
 # Challenge B: "CI/CD Pipeline with ML Model Deployment"
 
@@ -241,7 +212,7 @@ You're designing infrastructure for a multi-region deployment with disaster reco
 
 ### Part 1: Infrastructure as Code (4-5 hours)
 
-Using Terraform (or Pulumi), create modules for:
+Using Terraform create modules for:
 
 1. **Networking Module**:
    ```
@@ -254,7 +225,7 @@ Using Terraform (or Pulumi), create modules for:
    ```
 
 2. **Kubernetes Cluster Module**:
-   - EKS or GKE cluster
+   - EKS cluster
    - Node groups (on-demand + spot)
    - IRSA/Workload Identity
    - Cluster autoscaler configuration
@@ -280,7 +251,7 @@ Using Terraform (or Pulumi), create modules for:
 
 2. **Implement backup automation**:
    - Database backup scripts/jobs
-   - Kubernetes resource backup (Velero manifests)
+   - Kubernetes resource backup 
    - Secrets backup strategy
 
 3. **Create failover automation**:
@@ -314,23 +285,12 @@ Using Terraform (or Pulumi), create modules for:
 
 ## Deliverables
 
-- [ ] Complete Terraform/Pulumi modules
+- [ ] Complete Terraform modules
 - [ ] DR-RUNBOOK.md with procedures
 - [ ] Backup and failover automation scripts
 - [ ] Cost optimization configuration
 - [ ] Security hardening manifests
 
-## Evaluation Criteria
-
-| Criteria | Weight |
-|----------|--------|
-| IaC quality and modularity | 30% |
-| DR strategy and documentation | 25% |
-| Multi-region architecture | 20% |
-| Security implementation | 15% |
-| Cost optimization | 10% |
-
----
 
 ## General Requirements (All Challenges)
 
