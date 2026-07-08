@@ -3,6 +3,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import type { AppContext } from './context';
 import { env } from './config/env';
+import { BadRequestError } from './errors';
 import { setupAuth } from './plugins/auth';
 import { registerErrorHandler } from './plugins/error-handler';
 import { healthRoutes } from './routes/health.routes';
@@ -24,6 +25,23 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
     origin: env().corsOrigins,
     credentials: true,
   });
+
+  app.addContentTypeParser(
+    'application/json',
+    { parseAs: 'string' },
+    (_request, raw, done) => {
+      const text = raw as string;
+      if (text.length === 0) {
+        done(null, undefined);
+        return;
+      }
+      try {
+        done(null, JSON.parse(text));
+      } catch {
+        done(new BadRequestError('Invalid JSON body'), undefined);
+      }
+    }
+  );
 
   app.decorate('db', ctx.db);
   app.decorate('redis', ctx.redis);

@@ -218,4 +218,27 @@ describe('auth routes', () => {
     );
     expect(res.status).toBe(400);
   });
+
+  it('tolerates a json content-type with an empty body', async () => {
+    const a = await login(h.app, 'admin@test.dev', 'Password123!');
+    const res = await a
+      .post('/api/auth/logout')
+      .set('content-type', 'application/json');
+    expect(res.status).toBe(204);
+  });
+
+  it('returns 422 (not 400) for an empty json body on a body route', async () => {
+    const res = await agent(h.app)
+      .post('/api/auth/login')
+      .set('content-type', 'application/json');
+    expect(res.status).toBe(422);
+  });
+
+  it('returns 400 for a malformed json body', async () => {
+    const res = await agent(h.app)
+      .post('/api/auth/login')
+      .set('content-type', 'application/json')
+      .send('{ not valid json');
+    expect(res.status).toBe(400);
+  });
 });

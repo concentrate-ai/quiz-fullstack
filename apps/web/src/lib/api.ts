@@ -30,13 +30,16 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+
+  if (options.body != null) {
+    headers.set('content-type', 'application/json');
+  }
+
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     ...options,
-    headers: {
-      'content-type': 'application/json',
-      ...(options.headers ?? {}),
-    },
+    headers,
   });
 
   if (res.status === 204) {
