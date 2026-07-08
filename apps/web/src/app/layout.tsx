@@ -13,8 +13,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">
+    // Browser extensions (Bitdefender, Grammarly, etc.) inject attributes such
+    // as `bis_register`/`__processed_*` into <html>/<body> before React
+    // hydrates. suppressHydrationWarning ignores those one-level attribute
+    // diffs so they don't surface as hydration errors.
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen antialiased" suppressHydrationWarning>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
