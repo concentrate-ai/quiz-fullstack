@@ -31,6 +31,56 @@ services:
       timeout: 5s
       retries: 5
 
+  # The application services run under the "app" profile so the default
+  # `docker compose up -d` still brings up only Postgres + Redis for local
+  # `npm run dev`. Full stack: `docker compose --profile app up -d --build`.
+  api:
+    profiles: ['app']
+    build:
+      context: .
+      target: api
+    container_name: concentrate-quiz-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 4000
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/concentrate-quiz
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:3000
+      WEB_APP_URL: http://localhost:3000
+      OAUTH_REDIRECT_URI: http://localhost:4000/api/auth/oauth/github/callback
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-me}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - '4000:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    profiles: ['app']
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    container_name: concentrate-quiz-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
+
 volumes:
   postgres_data:
   redis_data:
