@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Trash2, UserPlus, Ban, CheckCircle2 } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard-shell';
+import { useAuth } from '@/components/auth-provider';
 import { api, ApiError } from '@/lib/api';
 import type { Role, TeacherGroup, User } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -118,6 +119,7 @@ const EMPTY_USER = {
 };
 
 function Users() {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [form, setForm] = useState(EMPTY_USER);
   const [error, setError] = useState<string | null>(null);
@@ -147,16 +149,26 @@ function Users() {
   }
 
   async function toggleStatus(user: User) {
-    await api.setUserStatus(
-      user.id,
-      user.status === 'active' ? 'suspended' : 'active'
-    );
-    await load();
+    setError(null);
+    try {
+      await api.setUserStatus(
+        user.id,
+        user.status === 'active' ? 'suspended' : 'active'
+      );
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed');
+    }
   }
 
   async function remove(id: string) {
-    await api.deleteUser(id);
-    await load();
+    setError(null);
+    try {
+      await api.deleteUser(id);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed');
+    }
   }
 
   return (
@@ -234,50 +246,69 @@ function Users() {
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
-                <tr key={u.id} className="border-b">
-                  <td className="py-2 pr-4 font-medium">{u.name}</td>
-                  <td className="text-muted-foreground py-2 pr-4">{u.email}</td>
-                  <td className="py-2 pr-4 capitalize">{u.role}</td>
-                  <td className="py-2 pr-4">
-                    <Badge
-                      variant={
-                        u.status === 'active' ? 'success' : 'destructive'
-                      }
-                    >
-                      {u.status}
-                    </Badge>
-                  </td>
-                  <td className="flex gap-1 py-2 pr-4">
-                    {u.role !== 'admin' && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => toggleStatus(u)}
-                        aria-label={
-                          u.status === 'active'
-                            ? `Suspend ${u.name}`
-                            : `Reinstate ${u.name}`
+              {users.map((u) => {
+                const isSelf = u.id === currentUser?.id;
+                return (
+                  <tr key={u.id} className="border-b">
+                    <td className="py-2 pr-4 font-medium">
+                      {u.name}
+                      {isSelf && (
+                        <Badge variant="secondary" className="ml-2">
+                          You
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="text-muted-foreground py-2 pr-4">
+                      {u.email}
+                    </td>
+                    <td className="py-2 pr-4 capitalize">{u.role}</td>
+                    <td className="py-2 pr-4">
+                      <Badge
+                        variant={
+                          u.status === 'active' ? 'success' : 'destructive'
                         }
                       >
-                        {u.status === 'active' ? (
-                          <Ban className="h-4 w-4 text-amber-600" />
-                        ) : (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                        )}
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => remove(u.id)}
-                      aria-label={`Delete ${u.name}`}
-                    >
-                      <Trash2 className="text-destructive h-4 w-4" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
+                        {u.status}
+                      </Badge>
+                    </td>
+                    <td className="flex gap-1 py-2 pr-4">
+                      {/* No destructive actions on your own account, and
+                          admins cannot be suspended. */}
+                      {!isSelf && u.role !== 'admin' && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => toggleStatus(u)}
+                          aria-label={
+                            u.status === 'active'
+                              ? `Suspend ${u.name}`
+                              : `Reinstate ${u.name}`
+                          }
+                        >
+                          {u.status === 'active' ? (
+                            <Ban className="h-4 w-4 text-amber-600" />
+                          ) : (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                          )}
+                        </Button>
+                      )}
+                      {!isSelf && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => remove(u.id)}
+                          aria-label={`Delete ${u.name}`}
+                        >
+                          <Trash2 className="text-destructive h-4 w-4" />
+                        </Button>
+                      )}
+                      {isSelf && (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
+import { ForbiddenError } from '../errors';
 import { parse } from '../utils/validation';
 import { idParamSchema } from '../schemas/common';
 import {
@@ -82,12 +83,18 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
 
   app.delete('/users/:id', async (request, reply) => {
     const { id } = parse(idParamSchema, request.params);
+    if (id === request.user!.id) {
+      throw new ForbiddenError('You cannot delete your own account');
+    }
     await deleteUser(ctx, id);
     return reply.code(204).send();
   });
 
   app.post('/users/:id/status', async (request) => {
     const { id } = parse(idParamSchema, request.params);
+    if (id === request.user!.id) {
+      throw new ForbiddenError('You cannot change your own account status');
+    }
     const { status } = parse(statusBodySchema, request.body);
     return { user: await setUserStatus(ctx, id, status) };
   });

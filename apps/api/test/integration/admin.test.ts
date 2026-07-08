@@ -8,9 +8,11 @@ import {
   type TestHarness,
 } from '../helpers/app';
 import { createUser } from '../../src/services/admin.service';
+import type { PublicUser } from '../../src/services/mappers';
 
 let h: TestHarness;
 let adminAgent: Agent;
+let admin: PublicUser;
 
 beforeAll(async () => {
   h = await createHarness();
@@ -20,7 +22,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await reset(h.ctx);
-  await createUser(h.ctx, {
+  admin = await createUser(h.ctx, {
     email: 'admin@test.dev',
     name: 'Admin',
     password: 'Password123!',
@@ -257,5 +259,20 @@ describe('admin: extra coverage', () => {
       .post(`/api/admin/users/${missing}/status`)
       .send({ status: 'suspended' });
     expect(status.status).toBe(404);
+  });
+
+  it('forbids an admin from deleting their own account', async () => {
+    const res = await adminAgent.delete(`/api/admin/users/${admin.id}`);
+    expect(res.status).toBe(403);
+    // The account still exists and the session still works.
+    const me = await adminAgent.get('/api/auth/me');
+    expect(me.status).toBe(200);
+  });
+
+  it('forbids an admin from changing their own status', async () => {
+    const res = await adminAgent
+      .post(`/api/admin/users/${admin.id}/status`)
+      .send({ status: 'suspended' });
+    expect(res.status).toBe(403);
   });
 });
